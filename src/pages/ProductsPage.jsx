@@ -2,22 +2,38 @@
 import { useState, useEffect } from 'react';
 import ProductCard from '../components/ProductCard';
 import { fetchProducts } from '../services/productService';
+import {
+    getGBPtoUSDRate,
+    formatProductPrice
+} from '../services/currencyService';
 
 function ProductsPage() {
     const [products, setProducts] = useState([]);
+    const [exchangeRate, setExchangeRate] = useState(null);
+    const [currencyError, setCurrencyError] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
     useEffect(() => {
         async function loadProducts() {
-            try {
-                const data = await fetchProducts();
-                setProducts(data);
-            } catch (err) {
-                setError(err.message);
-            } finally {
-                setLoading(false);
+            const results = await Promise.allSettled([
+                fetchProducts(),
+                getGBPtoUSDRate()
+            ]);
+
+            if (results[0].status === 'fulfilled') {
+                setProducts(results[0].value);
+            } else {
+                setError(results[0].reason.message);
             }
+
+            if (results[1].status === 'fulfilled') {
+                setExchangeRate(results[1].value);
+            } else {
+                setCurrencyError(true);
+            }
+
+            setLoading(false);
         }
 
         loadProducts();
@@ -36,7 +52,7 @@ function ProductsPage() {
         return (
             <main>
                 <h2>PC Components</h2>
-                <p>{error}</p>
+                <p role="alert">{error}</p>
                 <p>Please try again later.</p>
             </main>
         );
@@ -47,41 +63,33 @@ function ProductsPage() {
             <h2>PC Components</h2>
             <p>Browse our selection of computer hardware.</p>
 
-            <div className="product-list">
-                {products.map(product => {
-                    const price = product.prices?.[0];
+            {currencyError && (
+                <p>
+                    Exchange rate unavailable. Prices are shown in their
+                    original currency.
+                </p>
+            )}
 
+            {products.length === 0 ? (
+                <p>No products are currently available.</p>
+            ) : (
+                <div className="product-list">
+                    {products.map(product => {
+                        const price = product.prices?.[0];
 
-    console.log("Product:", product.name);
-    console.log("Image URL:", product.imageUrl); // Temporary testing for API image fails
-
-
-                    return (
-                        <ProductCard
-                            key={product.id}
-                            id={product.id}
-                            name={product.displayName || product.name}
-                            price={
-                                price
-                                    ? new Intl.NumberFormat('en-US', {
-                                        style: 'currency',
-                                        currency: 'USD'
-                                    }).format(price.price * 1.30)
-                                    : 'Price unavailable'
-                                /* price 
-                                ? `${price.currency} ${price.price.toFixed(2)}`
-                                : 'Price unavailable'    
-                            ADDED HARD CODED CONVERSION TO USD */
-                            }
-                            image={
-                                product.imageUrl ||
-                                'https://placehold.co/600x400'
-                            }
-                            description={`${product.brand || ''} ${product.category?.name || 'PC Component'}`}
-                        />
-                    );
-                })}
-            </div>
+                        return (
+                            <ProductCard
+                                key={product.id}
+                                id={product.id}
+                                name={product.displayName || product.name}
+                                price={formatProductPrice(price, exchangeRate)}
+                                image={product.imageUrl}
+                                description={`${product.brand || ''} ${product.category?.name || 'PC Component'}`}
+                            />
+                        );
+                    })}
+                </div>
+            )}
         </main>
     );
 }

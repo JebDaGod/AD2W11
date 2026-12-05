@@ -21,7 +21,7 @@ function HomePage() {
                 fetchProducts(),
                 getGBPtoUSDRate()
             ]);
-// This should solve the hard coded currency conversion issue
+
             if (results[0].status === 'fulfilled') {
                 setProducts(results[0].value.slice(0, 3));
             } else {
@@ -57,7 +57,10 @@ function HomePage() {
             )}
 
             {!loading && !error && currencyError && (
-                <p>Exchange rate unavailable. Prices are shown in GBP.</p>
+                <p>
+                    Exchange rate unavailable. Prices are shown in their
+                    original currency.
+                </p>
             )}
 
             {!loading && !error && products.length === 0 && (
@@ -75,10 +78,7 @@ function HomePage() {
                                 id={product.id}
                                 name={product.displayName || product.name}
                                 price={formatProductPrice(price, exchangeRate)}
-                                image={
-                                    product.imageUrl ||
-                                    'https://placehold.co/600x400'
-                                }
+                                image={product.imageUrl}
                                 description={`${product.brand || ''} ${product.category?.name || 'PC Component'}`}
                             />
                         );

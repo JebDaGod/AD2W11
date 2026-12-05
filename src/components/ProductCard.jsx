@@ -12,8 +12,6 @@ function ProductCard({ id, name, price, image, description }) {
     }, [image]);
 
     function handleAddToCart() {
-        console.log("Adding product:", id, name);
-
         addToCart({
             id,
             name,
@@ -26,11 +24,7 @@ function ProductCard({ id, name, price, image, description }) {
     return (
         <div className="product-card">
             <img
-                src={
-                    imageError || !image
-                        ? "/placeholder.png"
-                        : image
-                }
+                src={imageError || !image ? "/placeholder.png" : image}
                 alt={name}
                 className="product-image"
                 onError={() => setImageError(true)}

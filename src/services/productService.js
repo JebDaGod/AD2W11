@@ -3,24 +3,19 @@ const API_URL = '/api/vantaspec/products/search';
 
 function getProductImageUrl(imageUrl) {
     if (!imageUrl) {
-        return imageUrl;
+        return null;
     }
 
     try {
         const url = new URL(imageUrl);
 
-        if (
-            url.hostname === 'images.novatech.co.uk' &&
-            /^[a-z0-9-]+\.jpg$/i.test(url.pathname.slice(1))
-        ) {
-            const filename = url.pathname.slice(1);
-
-            return `/api/image?file=${encodeURIComponent(filename)}`;
+        if (url.hostname === 'images.novatech.co.uk') {
+            return null;
         }
 
         return imageUrl;
     } catch {
-        return imageUrl;
+        return null;
     }
 }
 
@@ -67,10 +62,9 @@ export async function fetchProducts() {
 
     successfulResults.flat().forEach(product => {
         uniqueProducts.set(product.id, product);
-        console.log(product.name, product.imageUrl); // Temporary for pulling image url
     });
 
-        return Array.from(uniqueProducts.values()).map(product => ({
+    return Array.from(uniqueProducts.values()).map(product => ({
         ...product,
         imageUrl: getProductImageUrl(product.imageUrl)
     }));
