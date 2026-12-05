@@ -6,7 +6,7 @@ function ProtectedRoute({ children }) {
     const { currentUser, loading } = useAuth();
 
     if (loading) {
-        return <p>Checking authentication...</p>;
+        return <p>Loading Cart...</p>;
     }
 
     if (!currentUser) {
