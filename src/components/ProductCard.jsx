@@ -1,8 +1,15 @@
+
 import "./ProductCard.css";
+import { useState, useEffect } from "react";
 import { useCart } from '../context/CartContext';
 
 function ProductCard({ id, name, price, image, description }) {
     const { addToCart } = useCart();
+    const [imageError, setImageError] = useState(false);
+
+    useEffect(() => {
+        setImageError(false);
+    }, [image]);
 
     function handleAddToCart() {
         console.log("Adding product:", id, name);
@@ -19,9 +26,14 @@ function ProductCard({ id, name, price, image, description }) {
     return (
         <div className="product-card">
             <img
-                src={image}
+                src={
+                    imageError || !image
+                        ? "/placeholder.png"
+                        : image
+                }
                 alt={name}
                 className="product-image"
+                onError={() => setImageError(true)}
             />
 
             <div className="product-info">

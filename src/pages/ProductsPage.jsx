@@ -51,6 +51,11 @@ function ProductsPage() {
                 {products.map(product => {
                     const price = product.prices?.[0];
 
+
+    console.log("Product:", product.name);
+    console.log("Image URL:", product.imageUrl); // Temporary testing for API image fails
+
+
                     return (
                         <ProductCard
                             key={product.id}
