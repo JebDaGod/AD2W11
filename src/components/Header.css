@@ -72,3 +72,8 @@ nav a:hover {
         gap: 5px 10px;
     }
 }
+
+.header-cart {
+    text-decoration: none;
+    color: inherit;
+}
