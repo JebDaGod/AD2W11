@@ -6,7 +6,7 @@ function GuestRoute({ children }) {
     const { currentUser, loading } = useAuth();
 
     if (loading) {
-        return <p>Checking authentication...</p>;
+        return <p>Loading...</p>;
     }
 
     if (currentUser) {
