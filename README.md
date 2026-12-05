@@ -1,6 +1,13 @@
 AD2W11
 Jacob Summers
 
+Thanks to my testers for helping me find bugs and test the site
+
+EpicMayham
+Frostvire
+thegoldenwhalez
+
+
 ComponentCorner: React based PC component shopping app. Users can browse computer hardware and manage a shopping cart
 
 # React + Vite
@@ -64,3 +71,19 @@ Ability to increase decrease from cart with typable entry
 Improve availbaility and pricing info
 Add checkout interface
 Expand testing
+
+
+
+Step 3: Enhance Application Security
+
+Cross-Site Scripting (XSS) Protection
+
+Reviewed the application for common XSS vulnerabilities. React automatically escapes values rendered through JSX, helping prevent untrusted text from being interpreted as executable HTML. Searched the source code for unsafe HTML insertion methods, including dangerouslySetInnerHTML, innerHTML, outerHTML, and document.write. No instances were found. Added image URL validation to prevent unsupported URL protocols from being used as product images.
+
+Cross-Site Request Forgery (CSRF) Protection
+
+The application uses Firebase Authentication for all authentication operations and does not rely on a custom cookie-based authentication backend. Traditional CSRF tokens are therefore not required for the current login and registration implementation. If cookie-based authentication is introduced in the future, appropriate CSRF protections will be necessary.
+
+Secure Token Storage
+
+Firebase Authentication manages user sessions, ID tokens, and token refresh through its SDK. The application does not manually store authentication tokens in localStorage or sessionStorage. Firebase's default browser persistence allows users to remain authenticated after refreshing or reopening the application.
