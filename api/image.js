@@ -1,4 +1,4 @@
-// File created by AI because I HAVE NO CLUE HOW TO DO THIS
+
 export default async function handler(req, res) {
     if (req.method !== 'GET') {
         return res.status(405).json({
@@ -8,7 +8,6 @@ export default async function handler(req, res) {
 
     const file = req.query.file;
 
-    // Only allow image filenames from the approved host.
     if (
         typeof file !== 'string' ||
         !/^[a-z0-9-]+\.jpg$/i.test(file)
@@ -22,15 +21,16 @@ export default async function handler(req, res) {
         const imageUrl = `https://images.novatech.co.uk/${file}`;
 
         const response = await fetch(imageUrl, {
-            redirect: 'error',
             headers: {
-                'User-Agent': 'ComponentCorner/1.0'
+                'User-Agent': 'Mozilla/5.0 ComponentCorner/1.0'
             }
         });
 
         if (!response.ok) {
             return res.status(502).json({
-                error: 'Unable to retrieve product image.'
+                error: 'Upstream image request failed.',
+                upstreamStatus: response.status,
+                upstreamStatusText: response.statusText
             });
         }
 
@@ -38,7 +38,8 @@ export default async function handler(req, res) {
 
         if (!contentType || !contentType.startsWith('image/')) {
             return res.status(502).json({
-                error: 'Invalid image response.'
+                error: 'Invalid image response.',
+                contentType
             });
         }
 
@@ -51,11 +52,13 @@ export default async function handler(req, res) {
         res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
 
         return res.status(200).send(imageData);
+
     } catch (error) {
         console.error('Image proxy error:', error);
 
         return res.status(502).json({
-            error: 'Product image could not be loaded.'
+            error: 'Product image could not be loaded.',
+            details: error.message
         });
     }
 }
