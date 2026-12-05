@@ -3,6 +3,22 @@ import "./ProductCard.css";
 import { useState, useEffect } from "react";
 import { useCart } from '../context/CartContext';
 
+function getSafeImageUrl(url) { // Should prevent malicious pngs
+    if (!url) return "/placeholder.png";
+
+    try {
+        const parsedUrl = new URL(url, window.location.origin);
+
+        if (parsedUrl.protocol === "https:" || parsedUrl.protocol === "http:") {
+            return parsedUrl.href;
+        }
+
+        return "/placeholder.png";
+    } catch {
+        return "/placeholder.png";
+    }
+}
+
 function ProductCard({ id, name, price, image, description }) {
     const { addToCart } = useCart();
     const [imageError, setImageError] = useState(false);
@@ -24,7 +40,7 @@ function ProductCard({ id, name, price, image, description }) {
     return (
         <div className="product-card">
             <img
-                src={imageError || !image ? "/placeholder.png" : image}
+                src={imageError ? "/placeholder.png" : getSafeImageUrl(image)}
                 alt={name}
                 className="product-image"
                 onError={() => setImageError(true)}

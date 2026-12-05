@@ -50,8 +50,8 @@ function setupCart() {
 describe('CartContext', () => {
 
     beforeEach(() => {
-        localStorage.clear(); // Fix for test fail
-    });
+        localStorage.clear(); // Fix for test fail, works on live, but not in test
+    }); // I'm not sure why this works on live but not tests so w/e 
 
     it('starts with an empty cart', () => {
         render(

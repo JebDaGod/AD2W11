@@ -17,10 +17,12 @@ function RegisterPage() {
         event.preventDefault();
         setError('');
 
-        if (!email.trim() || !password || !confirmPassword) {
+        const normalizedEmail = email.trim();
+
+        if (!normalizedEmail || !password.trim() || !confirmPassword.trim()) {
             setError('Please complete all fields.');
             return;
-        }
+        } // Prevents whitespace-only password
 
         if (password.length < 6) {
             setError('Password must be at least 6 characters long.');
@@ -34,7 +36,7 @@ function RegisterPage() {
 
         try {
             setLoading(true);
-            await register(email.trim(), password);
+            await register(normalizedEmail, password); // Keeps OG password without trim or modifying the PW when sending to firebase
             navigate('/');
         } catch (error) {
             if (error.code === 'auth/email-already-in-use') {

@@ -16,10 +16,10 @@ function LoginPage() {
         event.preventDefault();
         setError('');
 
-        if (!email.trim() || !password) {
+        if (!email.trim() || !password.trim()) {
             setError('Please enter your email and password.');
             return;
-        }
+        } // Should reject whitespace passwords
 
         try {
             setLoading(true);
