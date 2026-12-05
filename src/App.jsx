@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
+import GuestRoute from './components/GuestRoute';
 
 import HomePage from './pages/HomePage';
 import ProductsPage from './pages/ProductsPage';
@@ -40,7 +41,23 @@ function App() {
 
                         <Route path="/about" element={<AboutPage />} />
 
-                        <Route path="/login" element={<LoginPage />} />
+                        <Route
+                            path="/login"
+                            element={
+                                <GuestRoute>
+                                    <LoginPage />
+                                </GuestRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/register"
+                            element={
+                                <GuestRoute>
+                                    <RegisterPage />
+                                </GuestRoute>
+                            }
+                        />
 
                         <Route path="/register" element={<RegisterPage />} />
 
