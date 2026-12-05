@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import { CartProvider, useCart } from './CartContext';
 
@@ -48,6 +48,11 @@ function setupCart() {
 }
 
 describe('CartContext', () => {
+
+    beforeEach(() => {
+        localStorage.clear(); // Fix for test fail
+    });
+
     it('starts with an empty cart', () => {
         render(
             <CartProvider>

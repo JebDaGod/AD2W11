@@ -8,9 +8,16 @@ import Navigation from './Navigation';
 const mockUseAuth = vi.fn();
 const mockNavigate = vi.fn();
 const mockLogout = vi.fn();
+const mockClearCart = vi.fn();
 
 vi.mock('../context/AuthContext', () => ({
     useAuth: () => mockUseAuth()
+}));
+
+vi.mock('../context/CartContext', () => ({
+    useCart: () => ({
+        clearCart: mockClearCart
+    })
 }));
 
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -27,6 +34,7 @@ describe('Navigation', () => {
         mockUseAuth.mockReset();
         mockNavigate.mockReset();
         mockLogout.mockReset();
+        mockClearCart.mockReset();
     });
 
     it('displays the login link when logged out', () => {
@@ -70,7 +78,7 @@ describe('Navigation', () => {
             .not.toBeInTheDocument();
     });
 
-    it('logs out the user and navigates to login', async () => {
+    it('clears the cart, logs out the user, and navigates to login', async () => {
         mockUseAuth.mockReturnValue({
             currentUser: { email: 'test@example.com' },
             logout: mockLogout
@@ -88,7 +96,34 @@ describe('Navigation', () => {
 
         await user.click(screen.getByRole('button', { name: 'Log Out' }));
 
-        expect(mockLogout).toHaveBeenCalled();
+        expect(mockClearCart).toHaveBeenCalledTimes(1);
+        expect(mockLogout).toHaveBeenCalledTimes(1);
         expect(mockNavigate).toHaveBeenCalledWith('/login');
+
+        expect(mockClearCart.mock.invocationCallOrder[0])
+            .toBeLessThan(mockLogout.mock.invocationCallOrder[0]);
+    });
+
+    it('does not navigate to login if logout fails', async () => {
+        mockUseAuth.mockReturnValue({
+            currentUser: { email: 'test@example.com' },
+            logout: mockLogout
+        });
+
+        mockLogout.mockRejectedValue(new Error('Logout failed'));
+
+        const user = userEvent.setup();
+
+        render(
+            <MemoryRouter>
+                <Navigation />
+            </MemoryRouter>
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Log Out' }));
+
+        expect(mockClearCart).toHaveBeenCalledTimes(1);
+        expect(mockLogout).toHaveBeenCalledTimes(1);
+        expect(mockNavigate).not.toHaveBeenCalled();
     });
 });
