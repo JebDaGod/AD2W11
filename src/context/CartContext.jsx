@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useState, useEffect } from "react";
 
 const CartContext = createContext();
@@ -47,6 +48,11 @@ export function CartProvider({ children }) {
         );
     }
 
+    function clearCart() {
+        setCartItems([]);
+        localStorage.removeItem('cartItems');
+    }
+
     const cartCount = cartItems.reduce(
         (total, item) => total + item.quantity,
         0
@@ -54,7 +60,13 @@ export function CartProvider({ children }) {
 
     return (
         <CartContext.Provider
-            value={{ cartItems, addToCart, removeFromCart, cartCount }}
+            value={{
+                cartItems,
+                addToCart,
+                removeFromCart,
+                clearCart,
+                cartCount
+            }}
         >
             {children}
         </CartContext.Provider>

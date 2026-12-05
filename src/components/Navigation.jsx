@@ -1,13 +1,16 @@
 
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 
 function Navigation() {
     const { currentUser, logout } = useAuth();
+    const { clearCart } = useCart();
     const navigate = useNavigate();
 
     async function handleLogout() {
         try {
+            clearCart();
             await logout();
             navigate('/login');
         } catch (error) {
@@ -30,9 +33,7 @@ function Navigation() {
                     </button>
                 </>
             ) : (
-                <>
-                    <Link to="/login">Login</Link>
-                </>
+                <Link to="/login">Login</Link>
             )}
         </nav>
     );
